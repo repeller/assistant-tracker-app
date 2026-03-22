@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Assistant Tracker Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #12121e;
+            --primary: #6366f1; /* Indigo */
+            --secondary: #8b5cf6;
+            --primary-shadow: rgba(99,102,241,0.3);
+        }
+        
+        /* Theme Classes */
+        body.theme-red {
+            --primary: #e11d48;
+            --secondary: #be123c;
+            --primary-shadow: rgba(225,29,72,0.3);
+        }
+        body.theme-green {
+            --primary: #10b981;
+            --secondary: #059669;
+            --primary-shadow: rgba(16,185,129,0.3);
+        }
+        body.theme-blue {
+            --primary: #3b82f6;
+            --secondary: #2563eb;
+            --primary-shadow: rgba(59,130,246,0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg-color); color: #fff; min-height: 100vh; display: flex; justify-content: center; transition: background 0.3s; }
+        .app-container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 20px; padding: 20px; padding-top: 40px;}
+        .glass-header { background: rgba(255,255,255,0.05); backdrop-filter: blur(16px); padding: 15px 20px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.1); }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .avatar { font-size: 2.5rem; background: var(--primary-shadow); border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 10px var(--primary-shadow); transition: background 0.3s; }
+        .user-info h1 { font-size: 1.4rem; font-weight: 700; margin: 0; background: linear-gradient(90deg, var(--primary), #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: all 0.3s;}
+        .status-indicator { color: #4ade80; font-weight: 600; font-size: 0.9rem;}
+        
+        .theme-picker { display: flex; gap: 8px; }
+        .theme-dot { width: 16px; height: 16px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+        .theme-dot:hover { transform: scale(1.2); }
+        .theme-dot.active { border-color: white; }
+        .dot-default { background: #6366f1; }
+        .dot-red { background: #e11d48; }
+        .dot-green { background: #10b981; }
+        .dot-blue { background: #3b82f6; }
+
+        .glass-panel { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .tabs { display: flex; padding: 5px; gap: 5px; margin-top: 5px; }
+        .tab { flex: 1; padding: 12px 5px; background: transparent; border: none; color: #a1a1aa; font-weight: 600; font-size: 0.95rem; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 6px;}
+        .tab.active { background: rgba(255,255,255,0.1); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .tab-content { display: none; flex-direction: column; gap: 20px; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .stats-card { padding: 30px 20px; border-radius: 20px; text-align: center; color: white; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 25px var(--primary-shadow); position: relative; overflow: hidden; transition: box-shadow 0.3s; }
+        .gradient-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .pink-gradient { background: linear-gradient(135deg, #ec4899, #f43f5e); box-shadow: 0 10px 25px rgba(236,72,153,0.3); }
+        .gold-gradient { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 10px 25px rgba(245,158,11,0.3); }
+        
+        .stats-card h2 { font-size: 1.1rem; opacity: 0.9; margin: 0; text-transform: uppercase; letter-spacing: 1px;}
+        .stats-card h1 { font-size: 3.5rem; margin: 0; font-weight: 700; text-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .stats-card p { font-size: 1rem; opacity: 0.8; margin: 0;}
+        
+        .input-group { display: flex; padding: 8px; gap: 10px; align-items: center; }
+        input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 1.05rem; padding: 12px; width: 100%;}
+        input::placeholder { color: #6b7280; font-weight: 300; }
+        .primary-btn { background: var(--primary); border: none; width: 50px; height: 50px; border-radius: 12px; color: white; font-size: 1.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 4px 12px var(--primary-shadow); flex-shrink: 0;}
+        .primary-btn:active { transform: scale(0.92); }
+        #add-calorie-btn { background: #ec4899; box-shadow: 0 4px 12px rgba(236,72,153,0.3); }
+        
+        .list-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px;}
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; background: rgba(255,255,255,0.04); border-radius: 16px; border: 1px solid rgba(255,255,255,0.03); transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .list-item:active { transform: scale(0.98); }
+        .list-item.done { opacity: 0.4; background: rgba(255,255,255,0.01); border-color: transparent;}
+        .list-item.done .item-text { text-decoration: line-through; }
+        .item-text { flex: 1; font-size: 1.15rem; font-weight: 400;}
+        .item-cals { font-weight: 700; color: #f472b6; font-size: 1.1rem;}
+        
+        .action-btn { background: transparent; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; padding: 5px; opacity: 0.7; transition: all 0.2s; display: flex; align-items: center; justify-content: center;}
+        .action-btn:hover { opacity: 1; transform: scale(1.1); }
+        .check-btn { color: var(--primary); margin-right: 15px; font-size: 1.6rem;}
+        .delete-btn { color: #f43f5e; margin-left: 10px; }
+        
+        .reset-btn { background: rgba(255, 255, 255, 0.2); border: none; padding: 10px 20px; border-radius: 20px; color: white; font-weight: 600; cursor: pointer; margin-top: 15px; align-self: center; transition: all 0.3s; }
+        .reset-btn:hover { background: rgba(255, 255, 255, 0.3); }
+        .reward-btn { background: #f59e0b; color: white; border: none; padding: 10px 15px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .reward-btn:active { transform: scale(0.95); }
+        .reward-btn:disabled { background: #4b5563; color: #9ca3af; cursor: not-allowed; }
+        
+        input[type="number"] { max-width: 100px; text-align: center; border-left: 1px solid rgba(255,255,255,0.1); border-radius: 0;}
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="glass-header">
+            <div class="user-info">
+                <div class="avatar">👨‍🚀</div>
+                <div>
+                    <h1>Assistant Hub</h1>
+                    <p>Status: <span class="status-indicator">Ready</span></p>
+                </div>
+            </div>
+            <div class="theme-picker">
+                <div class="theme-dot dot-default active" data-theme="default" title="Indigo"></div>
+                <div class="theme-dot dot-red" data-theme="theme-red" title="Red"></div>
+                <div class="theme-dot dot-green" data-theme="theme-green" title="Green"></div>
+                <div class="theme-dot dot-blue" data-theme="theme-blue" title="Blue"></div>
+            </div>
+        </header>
+
+        <main>
+            <div class="tabs glass-panel">
+                <button class="tab active" data-tab="chores">✨ Tasks</button>
+                <button class="tab" data-tab="rewards">🏆 Rewards</button>
+                <button class="tab" data-tab="calories">🔥 Calories</button>
+            </div>
+
+            <!-- Chores Section -->
+            <section id="chores-section" class="tab-content active">
+                <div class="stats-card gradient-card">
+                    <h2>Pending Tasks</h2>
+                    <h1 id="pending-count">0</h1>
+                    <p>Complete tasks to earn points!</p>
+                </div>
+                <div class="input-group glass-panel">
+                    <input type="text" id="chore-input" placeholder="Add a new task..." autocomplete="off">
+                    <button id="add-chore-btn" class="primary-btn">+</button>
+                </div>
+                <div class="list-container" id="chore-list"></div>
+            </section>
+
+            <!-- Rewards Section -->
+            <section id="rewards-section" class="tab-content">
+                <div class="stats-card gold-gradient">
+                    <h2>Boss Points</h2>
+                    <h1 id="total-points">0</h1>
+                    <p>Cash these in with The Boss!</p>
+                </div>
+                <!-- Pre-defined rewards -->
+                <div class="list-container">
+                    <div class="list-item">
+                        <div class="item-text">Snack Break 🍫</div>
+                        <button class="reward-btn" onclick="window.claimReward(10, 'Snack Break')">10 pts</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="item-text">1 Hour Xbox 🎮</div>
+                        <button class="reward-btn" onclick="window.claimReward(50, '1 Hour Xbox')">50 pts</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="item-text">Pizza Slice 🍕</div>
+                        <button class="reward-btn" onclick="window.claimReward(100, 'Pizza Slice')">100 pts</button>
+                    </div>
+                    <div class="list-item">
+                        <div class="item-text">Day Off (No Duties) 🏖️</div>
+                        <button class="reward-btn" onclick="window.claimReward(500, 'Day Off')">500 pts</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calories Section -->
+            <section id="calories-section" class="tab-content">
+                <div class="stats-card pink-gradient">
+                    <h2>Boss's Calories</h2>
+                    <h1 id="total-calories">0 <span style="font-size: 1rem; opacity: 0.8;">kcal</span></h1>
+                    <button class="reset-btn" id="reset-cals-btn">Reset Today</button>
+                </div>
+                <div class="input-group glass-panel">
+                    <input type="text" id="food-input" placeholder="Food name..." autocomplete="off">
+                    <input type="number" id="calorie-input" placeholder="Calories..." autocomplete="off">
+                    <button id="add-calorie-btn" class="primary-btn">+</button>
+                </div>
+                <div class="list-container" id="calorie-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        window.onerror = function(msg, url, line) {
+            const errDiv = document.createElement('div');
+            errDiv.style.cssText = "color: white; background: red; position: fixed; top: 0; left: 0; right: 0; z-index: 9999; padding: 20px; font-weight: bold;";
+            errDiv.innerHTML = `ERROR: ${msg}<br>Line: ${line}`;
+            document.body.appendChild(errDiv);
+        };
+
+        (function initApp() {
+            let chores = [];
+            let calories = [];
+            let points = 0;
+            let currentTheme = 'default';
+
+            try {
+                const storedChores = localStorage.getItem('assistant_chores');
+                if (storedChores) chores = JSON.parse(storedChores);
+                if (!Array.isArray(chores)) chores = [];
+            } catch(e) { chores = []; }
+            
+            try {
+                const storedCals = localStorage.getItem('assistant_calories');
+                if (storedCals) calories = JSON.parse(storedCals);
+                if (!Array.isArray(calories)) calories = [];
+            } catch(e) { calories = []; }
+
+            try {
+                points = parseInt(localStorage.getItem('assistant_points')) || 0;
+            } catch(e) { points = 0; }
+
+            try {
+                currentTheme = localStorage.getItem('assistant_theme') || 'default';
+                setTheme(currentTheme);
+            } catch(e) {}
+
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    tab.classList.add('active');
+                    const targetId = tab.getAttribute('data-tab') + '-section';
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+
+            // Theme Logic
+            const themeDots = document.querySelectorAll('.theme-dot');
+            themeDots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const theme = dot.getAttribute('data-theme');
+                    setTheme(theme);
+                });
+            });
+
+            function setTheme(theme) {
+                document.body.className = '';
+                if (theme !== 'default') {
+                    document.body.classList.add(theme);
+                }
+                themeDots.forEach(d => d.classList.remove('active'));
+                const activeDot = document.querySelector(`.theme-dot[data-theme="${theme}"]`);
+                if (activeDot) activeDot.classList.add('active');
+                try { localStorage.setItem('assistant_theme', theme); } catch(e){}
+            }
+
+            // Chores & Points Logic
+            const choreList = document.getElementById('chore-list');
+            const pendingCount = document.getElementById('pending-count');
+            const totalPoints = document.getElementById('total-points');
+
+            function saveChores() {
+                try { localStorage.setItem('assistant_chores', JSON.stringify(chores)); } catch(e){}
+            }
+            
+            function savePoints() {
+                try { localStorage.setItem('assistant_points', points); } catch(e){}
+                totalPoints.textContent = points;
+                updateRewardButtons();
+            }
+
+            function renderChores() {
+                choreList.innerHTML = '';
+                let pending = 0;
+                chores.forEach((chore, index) => {
+                    if (!chore.done) pending++;
+                    const div = document.createElement('div');
+                    div.className = `list-item ${chore.done ? 'done' : ''}`;
+                    div.innerHTML = `
+                        <button class="action-btn check-btn" onclick="window.toggleChore(${index})">
+                            ${chore.done ? '✔️' : '⭕'}
+                        </button>
+                        <div class="item-text">${chore.text}</div>
+                        <button class="action-btn delete-btn" onclick="window.deleteChore(${index})">🗑️</button>
+                    `;
+                    choreList.appendChild(div);
+                });
+                pendingCount.textContent = pending;
+            }
+
+            document.getElementById('add-chore-btn').addEventListener('click', () => {
+                const input = document.getElementById('chore-input');
+                const text = input.value.trim();
+                if (text) {
+                    chores.unshift({ text, done: false });
+                    saveChores();
+                    input.value = '';
+                    renderChores();
+                }
+            });
+
+            document.getElementById('chore-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') document.getElementById('add-chore-btn').click();
+            });
+
+            window.toggleChore = (index) => {
+                const wasDone = chores[index].done;
+                chores[index].done = !wasDone;
+                // Add points if completed, subtract if reverting
+                if (!wasDone) {
+                    points += 10;
+                } else {
+                    points -= 10;
+                }
+                savePoints();
+                saveChores();
+                renderChores();
+            };
+
+            window.deleteChore = (index) => {
+                chores.splice(index, 1);
+                saveChores();
+                renderChores();
+            };
+
+            // Rewards Logic
+            window.claimReward = (cost, name) => {
+                if (points >= cost) {
+                    if (confirm(`Claim "${name}" for ${cost} points?`)) {
+                        points -= cost;
+                        savePoints();
+                        alert(`Successfully claimed: "${name}"! Go show The Boss (your brother).`);
+                    }
+                } else {
+                    alert('Not enough points! Do some tasks.');
+                }
+            };
+            
+            function updateRewardButtons() {
+                const btns = document.querySelectorAll('.reward-btn');
+                btns.forEach(btn => {
+                    const cost = parseInt(btn.innerHTML.split(' ')[0]);
+                    if (points >= cost) {
+                        btn.disabled = false;
+                    } else {
+                        btn.disabled = true;
+                    }
+                });
+            }
+
+            // Calories Logic
+            function saveCalories() {
+                try { localStorage.setItem('assistant_calories', JSON.stringify(calories)); } catch(e){}
+            }
+
+            function renderCalories() {
+                const calList = document.getElementById('calorie-list');
+                calList.innerHTML = '';
+                let total = 0;
+                calories.forEach((cal, index) => {
+                    total += cal.amount;
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <div class="item-text">${cal.food}</div>
+                        <div class="item-cals">+${cal.amount} kcal</div>
+                        <button class="action-btn delete-btn" onclick="window.deleteCalorie(${index})">🗑️</button>
+                    `;
+                    calList.appendChild(div);
+                });
+                document.getElementById('total-calories').innerHTML = `${total} <span style="font-size: 1rem; opacity: 0.8;">kcal</span>`;
+            }
+
+            document.getElementById('add-calorie-btn').addEventListener('click', () => {
+                const foodIn = document.getElementById('food-input');
+                const calIn = document.getElementById('calorie-input');
+                const food = foodIn.value.trim() || 'Food';
+                const amount = parseInt(calIn.value.trim());
+                if (!isNaN(amount) && amount > 0) {
+                    calories.unshift({ food, amount });
+                    saveCalories();
+                    foodIn.value = '';
+                    calIn.value = '';
+                    renderCalories();
+                }
+            });
+            
+            document.getElementById('calorie-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') document.getElementById('add-calorie-btn').click();
+            });
+
+            window.deleteCalorie = (index) => {
+                calories.splice(index, 1);
+                saveCalories();
+                renderCalories();
+            };
+
+            document.getElementById('reset-cals-btn').addEventListener('click', () => {
+                if (confirm("Reset today's calories?")) {
+                    calories = [];
+                    saveCalories();
+                    renderCalories();
+                }
+            });
+
+            // Initial render
+            savePoints(); // Intrinsic call to set buttons
+            renderChores();
+            renderCalories();
+        })();
+    </script>
+</body>
+</html>
