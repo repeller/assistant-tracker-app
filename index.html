@@ -102,6 +102,7 @@
                 <div>
                     <h1>Assistant Hub</h1>
                     <p>Status: <span class="status-indicator">Ready</span></p>
+                    <p id="current-date" style="font-size: 0.85rem; color: #a1a1aa; margin-top: 2px;"></p>
                 </div>
             </div>
             <div class="theme-picker">
@@ -169,7 +170,13 @@
                     <button class="reset-btn" id="reset-cals-btn">Reset Today</button>
                 </div>
                 <div class="input-group glass-panel">
-                    <input type="text" id="food-input" placeholder="Food name..." autocomplete="off">
+                    <input type="text" id="food-input" placeholder="Food name..." autocomplete="off" list="common-foods">
+                    <datalist id="common-foods">
+                        <option value="Pizza"></option>
+                        <option value="Burger"></option>
+                        <option value="Rice"></option>
+                        <option value="Chicken"></option>
+                    </datalist>
                     <input type="number" id="calorie-input" placeholder="Calories..." autocomplete="off">
                     <button id="add-calorie-btn" class="primary-btn">+</button>
                 </div>
@@ -212,6 +219,12 @@
                 currentTheme = localStorage.getItem('assistant_theme') || 'default';
                 setTheme(currentTheme);
             } catch(e) {}
+
+            const dateEl = document.getElementById('current-date');
+            if (dateEl) {
+                const now = new Date();
+                dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+            }
 
             const tabs = document.querySelectorAll('.tab');
             const tabContents = document.querySelectorAll('.tab-content');
@@ -345,6 +358,21 @@
                 try { localStorage.setItem('assistant_calories', JSON.stringify(calories)); } catch(e){}
             }
 
+            function updateFoodDropdown() {
+                const list = document.getElementById('common-foods');
+                if (!list) return;
+                const uniqueFoods = [...new Set(calories.map(c => c.food))];
+                ['Pizza', 'Burger', 'Rice', 'Chicken', 'Eggs', 'Soda'].forEach(f => {
+                    if (!uniqueFoods.includes(f)) uniqueFoods.push(f);
+                });
+                list.innerHTML = '';
+                uniqueFoods.forEach(f => {
+                    const opt = document.createElement('option');
+                    opt.value = f;
+                    list.appendChild(opt);
+                });
+            }
+
             function renderCalories() {
                 const calList = document.getElementById('calorie-list');
                 calList.innerHTML = '';
@@ -361,6 +389,7 @@
                     calList.appendChild(div);
                 });
                 document.getElementById('total-calories').innerHTML = `${total} <span style="font-size: 1rem; opacity: 0.8;">kcal</span>`;
+                updateFoodDropdown();
             }
 
             document.getElementById('add-calorie-btn').addEventListener('click', () => {
