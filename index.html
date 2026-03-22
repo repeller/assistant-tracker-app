@@ -145,19 +145,19 @@
                 <div class="list-container">
                     <div class="list-item">
                         <div class="item-text">Snack Break 🍫</div>
-                        <button class="reward-btn" onclick="window.claimReward(10, 'Snack Break')">10 pts</button>
+                        <button class="reward-btn" onclick="window.claimReward(5, 'Snack Break')">5 pts</button>
                     </div>
                     <div class="list-item">
                         <div class="item-text">1 Hour Xbox 🎮</div>
-                        <button class="reward-btn" onclick="window.claimReward(50, '1 Hour Xbox')">50 pts</button>
+                        <button class="reward-btn" onclick="window.claimReward(10, '1 Hour Xbox')">10 pts</button>
                     </div>
                     <div class="list-item">
                         <div class="item-text">Pizza Slice 🍕</div>
-                        <button class="reward-btn" onclick="window.claimReward(100, 'Pizza Slice')">100 pts</button>
+                        <button class="reward-btn" onclick="window.claimReward(25, 'Pizza Slice')">25 pts</button>
                     </div>
                     <div class="list-item">
                         <div class="item-text">Day Off (No Duties) 🏖️</div>
-                        <button class="reward-btn" onclick="window.claimReward(500, 'Day Off')">500 pts</button>
+                        <button class="reward-btn" onclick="window.claimReward(50, 'Day Off')">50 pts</button>
                     </div>
                 </div>
             </section>
@@ -313,9 +313,9 @@
                 chores[index].done = !wasDone;
                 // Add points if completed, subtract if reverting
                 if (!wasDone) {
-                    points += 10;
+                    points += 1;
                 } else {
-                    points -= 10;
+                    points -= 1;
                 }
                 savePoints();
                 saveChores();
